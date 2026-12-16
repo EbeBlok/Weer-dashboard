@@ -99,12 +99,13 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
       <details>
         <summary>Instellingen</summary>
         <form class="cfg" id="cfg">
+          <label>Vermogen panelen (Wp)<input id="cWp" type="number" min="100" max="100000" step="10" inputmode="numeric"></label>
           <label>Jaaropbrengst (kWh)<input id="cYear" type="number" min="100" max="50000" step="50" inputmode="numeric"></label>
           <label>Dakhelling (°)<input id="cTilt" type="number" min="0" max="90" step="1" inputmode="numeric"></label>
           <label>Wasprogramma (uur)<input id="cWash" type="number" min="1" max="4" step="0.5" inputmode="decimal"></label>
           <button class="btn" type="submit">Opslaan</button>
         </form>
-        <p>Aanname: 6 panelen op oost en 6 op west, geschaald op je jaaropbrengst. Regenkans: aandeel van 51 ECMWF-ensembleleden met regen, aangevuld met HARMONIE.</p>
+        <p>Aanname: 6 panelen op oost en 6 op west, rendement 85% van het piekvermogen. De jaaropbrengst dient alleen als vergelijking voor een normale dag. Regenkans: aandeel van 51 ECMWF-ensembleleden met regen, aangevuld met HARMONIE.</p>
       </details>
     </div>
   </footer>
@@ -115,7 +116,8 @@ const LAT=52.118,LON=4.497,DAYS=6;
 const MODELS=[{id:'ecmwf_ifs025',n:'ECMWF'},{id:'knmi_harmonie_arome_netherlands',n:'HARMONIE'}];
 const MONTH=[3,4.5,8,11.5,13.5,13.5,13.5,11.5,9,6,3.5,2.5];
 const MSUM=MONTH.reduce((a,b)=>a+b,0);
-const DEF={year:3500,tilt:35,wash:2};
+const DEF={wp:5040,year:3500,tilt:35,wash:2};
+const PR=0.85;
 const SRC='ECMWF IFS 0,25° + ensemble en KNMI HARMONIE-AROME via Open-Meteo · KNMI-station Voorschoten via Buienradar.';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -185,7 +187,7 @@ function build(fc,west,ens){
     const pk=ks.filter(k=>/^precipitation(_member\d+)?(_ecmwf\w*)?$/.test(k));
     h.time.forEach((t,i)=>{E[t]={t:tk.map(k=>h[k][i]).filter(x=>x!=null),p:pk.map(k=>h[k][i])}});
   }
-  const K=cfg.year/(1000-3*cfg.tilt);
+  const K=cfg.wp/1000*PR;
   const pvRaw=T.map((t,i)=>mean(MODELS.map(m=>{
     const e=at(series(fc,'global_tilted_irradiance',m.id),i),w=at(series(west,'global_tilted_irradiance',m.id),i);
     if(e==null&&w==null)return null;
@@ -374,10 +376,10 @@ function tick(){
 }
 
 $('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;sel=b.dataset.d;for(const x of document.querySelectorAll('.day'))x.setAttribute('aria-pressed',x===b);draw()});
-$('cYear').value=cfg.year;$('cTilt').value=cfg.tilt;$('cWash').value=cfg.wash;
+$('cWp').value=cfg.wp;$('cYear').value=cfg.year;$('cTilt').value=cfg.tilt;$('cWash').value=cfg.wash;
 $('cfg').addEventListener('submit',e=>{
   e.preventDefault();
-  cfg={year:+$('cYear').value||DEF.year,tilt:Math.min(90,Math.max(0,+$('cTilt').value||0)),wash:Math.min(4,Math.max(1,+$('cWash').value||DEF.wash))};
+  cfg={wp:+$('cWp').value||DEF.wp,year:+$('cYear').value||DEF.year,tilt:Math.min(90,Math.max(0,+$('cTilt').value||0)),wash:Math.min(4,Math.max(1,+$('cWash').value||DEF.wash))};
   try{localStorage.setItem('weer-cfg',JSON.stringify(cfg))}catch(err){}
   load();
 });
