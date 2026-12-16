@@ -33,7 +33,7 @@ header{background:var(--band);color:var(--bandink);padding:12px clamp(16px,3vw,3
 .pill{display:inline-block;background:var(--sun);color:#1b1300;font-weight:800;font-size:14px;padding:1px 9px;border-radius:99px;vertical-align:middle;margin-left:6px}
 main{padding:8px clamp(16px,3vw,36px) 18px;max-width:1600px;margin:0 auto}
 h2{font-size:16px;font-weight:700;margin:0}
-#chart{display:block;width:100%;height:max(200px,27vh);margin-top:2px}
+#chart{display:block;width:100%;height:max(240px,39vh);margin-top:2px}
 #chart text{font-family:Archivo,system-ui,sans-serif}
 .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:6px}
 .day{display:grid;justify-items:center;gap:2px;background:var(--card);border:2px solid transparent;border-radius:14px;padding:8px 6px 10px;cursor:pointer;text-align:center}
@@ -62,7 +62,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .btn{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--band);color:var(--bandink);font-weight:600;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .err{color:var(--temp);font-weight:600}
-.mid{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,27vw,360px);gap:16px;align-items:start}
+.mid{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,440px);gap:16px;align-items:start}
 .radar img{display:block;width:100%;height:auto;aspect-ratio:500/512;border-radius:12px;background:var(--card);margin-top:4px}
 .r2{margin-top:6px}
 .r2 b{font-size:15px;font-weight:800}
@@ -90,7 +90,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 <main>
   <div class="mid"><div class="left">
   <h2 id="ctitle">Vandaag per uur</h2>
-  <svg id="chart" role="img" aria-label="Grafiek per uur: temperatuur, kans op regen en zonnestroom"></svg>
+  <svg id="chart" role="img" aria-label="Grafiek per uur: temperatuur, kans op regen en het beste moment voor de wasmachine"></svg>
   <div class="days" id="days"></div>
   </div>
   <aside class="radar">
@@ -327,11 +327,11 @@ function draw(){
   if(!W||!H)return;
   const css=getComputedStyle(document.documentElement),C=k=>css.getPropertyValue(k).trim();
   const rows=d.rows.filter(r=>r.h>=6);
-  const n=rows.length,ml=40,mr=8,top=18,bot=20;
+  const n=rows.length,ml=40,mr=8,top=18,bot=44;
   const bw=(W-ml-mr)/n,X=k=>ml+bw*(k+.5);
-  const gap=22,ih=H-top-bot-gap*2;
-  const hT=ih*.42,hR=ih*.28,hS=ih*.30;
-  const yT0=top,yR0=yT0+hT+gap,yS0=yR0+hR+gap;
+  const gap=22,ih=H-top-bot-gap;
+  const hT=ih*.58,hR=ih*.42;
+  const yT0=top,yR0=yT0+hT+gap;
   const fs=W<600?12:13;
   const txt=(x,y,t,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.fs||fs}" fill="${o.c||C('--mute')}" text-anchor="${o.a||'middle'}" font-weight="${o.w||400}">${esc(t)}</text>`;
   const every=bw<34?3:2;
@@ -355,17 +355,11 @@ function draw(){
     s+=`<rect x="${(X(k)-bw*.36).toFixed(1)}" y="${(yR0+hR-bh).toFixed(1)}" width="${(bw*.72).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${C('--rain')}" opacity="${op.toFixed(2)}"/>`;
     if(r.prob>=15&&(k%every===0||r.prob>=50))s+=txt(X(k),yR0+hR-bh-4,nf(r5(r.prob))+'%',{fs:fs-1});
   });
-  // zon
-  const pmax=Math.max(0.5,...rows.map(r=>r.pv||0));
-  const yS=v=>yS0+hS-v/pmax*hS;
+  // wasmachine: beste moment als gele balk onder de grafiek
   const w=bestWash(d,d.date===today()?new Date().getHours():0);
-  if(w&&w.kwh>=0.15){const k0=rows.findIndex(r=>r.h===w.h);if(k0>=0)s+=`<rect x="${(X(k0)-bw/2).toFixed(1)}" y="${yS0-2}" width="${(bw*w.len).toFixed(1)}" height="${hS+2}" fill="${C('--sun')}" opacity=".18" rx="4"/>`}
-  s+=txt(0,yS0+12,'Zon',{a:'start',w:700,c:C('--sun')});
-  s+=`<line x1="${ml}" x2="${W-mr}" y1="${yS0+hS}" y2="${yS0+hS}" stroke="${C('--line')}"/>`;
-  rows.forEach((r,k)=>{
-    if(!r.pv)return;
-    s+=`<rect x="${(X(k)-bw*.36).toFixed(1)}" y="${yS(r.pv).toFixed(1)}" width="${(bw*.72).toFixed(1)}" height="${(r.pv/pmax*hS).toFixed(1)}" rx="2" fill="${C('--sun')}"/>`;
-  });
+  if(w&&w.kwh>=0.15){const k0=rows.findIndex(r=>r.h===w.h);if(k0>=0){const x0=X(k0)-bw/2,ww=bw*w.len;
+    s=`<rect x="${x0.toFixed(1)}" y="${top-4}" width="${ww.toFixed(1)}" height="${(H-bot-top+4).toFixed(1)}" fill="${C('--sun')}" opacity=".13"/>`+s;
+    s+=`<rect x="${x0.toFixed(1)}" y="${(H-bot+4).toFixed(1)}" width="${ww.toFixed(1)}" height="20" rx="10" fill="${C('--sun')}"/>`+txt(x0+ww/2,H-bot+18,'wasmachine',{fs:fs-1,c:'#1b1300',w:700});}}
   rows.forEach((r,k)=>{if(k%every===0)s+=txt(X(k),H-5,pad(r.h)+':00',{fs:fs-1})});
   if(d.date===today()){const now=new Date(),k=rows.findIndex(r=>r.h===now.getHours());if(k>=0){const x=X(k)-bw/2+bw*now.getMinutes()/60;s+=`<line x1="${x}" x2="${x}" y1="${top-4}" y2="${H-bot}" stroke="${C('--ink')}" stroke-width="1.5" stroke-dasharray="2 3"/>`+txt(x+4,top+6,'nu',{a:'start',c:C('--ink'),w:700})}}
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
