@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weer Zoeterwoude</title>
-<meta name="claude:search" content="Weerdashboard voor een wandtablet: vandaag in grote cijfers en symbolen, een grafiek per uur en een strook met de komende vijf dagen. Gecombineerd uit het ECMWF- en het HARMONIE-model, met regenkans, zonuren, verwachte opbrengst van zonnepanelen, het beste wasmoment en de actuele KNMI-meting.">
+<meta name="claude:search" content="Weerdashboard voor een wandtablet: vandaag in grote cijfers en symbolen, een grafiek per uur en een strook met de komende vijf dagen. Gecombineerd uit het ECMWF- en het HARMONIE-model, met buienradar, regenkans, zonuren, verwachte opbrengst van zonnepanelen, het beste wasmoment en de actuele KNMI-meting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -62,7 +62,14 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .btn{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--band);color:var(--bandink);font-weight:600;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .err{color:var(--temp);font-weight:600}
-@media(max-width:1000px){.today{grid-template-columns:repeat(2,minmax(0,1fr))}.wx{grid-column:1/-1}.days{grid-template-columns:repeat(3,minmax(0,1fr))}.strip .links{margin-left:0}}
+.mid{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,27vw,360px);gap:16px;align-items:start}
+.radar img{display:block;width:100%;height:auto;aspect-ratio:500/512;border-radius:12px;background:var(--card);margin-top:4px}
+.r2{margin-top:6px}
+.r2 b{font-size:15px;font-weight:800}
+.r2bars{display:flex;align-items:flex-end;gap:2px;height:38px;margin-top:4px;border-bottom:1px solid var(--line)}
+.r2bars i{flex:1;background:var(--rain);border-radius:2px 2px 0 0;min-height:1px}
+.r2ax{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+@media(max-width:1000px){.mid{grid-template-columns:minmax(0,1fr)}.radar{max-width:520px}.today{grid-template-columns:repeat(2,minmax(0,1fr))}.wx{grid-column:1/-1}.days{grid-template-columns:repeat(3,minmax(0,1fr))}.strip .links{margin-left:0}}
 @media(max-width:520px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -81,9 +88,16 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
   </div>
 </header>
 <main>
+  <div class="mid"><div class="left">
   <h2 id="ctitle">Vandaag per uur</h2>
   <svg id="chart" role="img" aria-label="Grafiek per uur: temperatuur, kans op regen en zonnestroom"></svg>
   <div class="days" id="days"></div>
+  </div>
+  <aside class="radar">
+    <h2>Buienradar</h2>
+    <img id="radarImg" alt="Animatie van de neerslagradar van Nederland" width="500" height="512">
+    <div class="r2"><b id="r2t">Regen komende 2 uur</b><div class="r2bars" id="r2bars"></div><div class="r2ax" id="r2ax"></div></div>
+  </aside></div>
   <div class="strip">
     <span id="obs" class="m">KNMI Voorschoten laden…</span>
     <span id="wash"></span>
@@ -118,7 +132,7 @@ const MONTH=[3,4.5,8,11.5,13.5,13.5,13.5,11.5,9,6,3.5,2.5];
 const MSUM=MONTH.reduce((a,b)=>a+b,0);
 const DEF={wp:5040,year:3500,tilt:35,wash:2};
 const PR=0.85;
-const SRC='ECMWF IFS 0,25° + ensemble en KNMI HARMONIE-AROME via Open-Meteo · KNMI-station Voorschoten via Buienradar.';
+const SRC='ECMWF IFS 0,25° + ensemble en KNMI HARMONIE-AROME via Open-Meteo · KNMI-station Voorschoten, radar en regen 2 uur via Buienradar.';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -395,7 +409,28 @@ setInterval(()=>{if(data)renderAll()},5*60e3);
 setInterval(load,15*60e3);
 let selTimer=null;
 $('days').addEventListener('click',()=>{clearTimeout(selTimer);selTimer=setTimeout(()=>{sel=today();if(data)renderAll()},3*60e3)});
-tick();load();
+// buienradar: kaart en regen komende 2 uur
+async function loadRain(){
+  $('radarImg').src='https://image.buienradar.nl/2.0/image/animation/RadarMapRainNL?width=500&height=512&renderBackground=True&renderBranding=False&renderText=True&history=3&forecast=6&t='+Date.now();
+  try{
+    const r=await fetch('https://gpsgadget.buienradar.nl/data/raintext?lat='+LAT.toFixed(2)+'&lon='+LON.toFixed(2)+'&t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    const pts=(await r.text()).trim().split(/\r?\n/).map(l=>{const [v,t]=l.split('|');const n=+v;return {mm:n>0?Math.pow(10,(n-109)/32):0,t:(t||'').trim()}}).filter(x=>x.t);
+    if(!pts.length)throw new Error('leeg');
+    const max=Math.max(2,...pts.map(x=>x.mm));
+    $('r2bars').innerHTML=pts.map(x=>`<i style="height:${x.mm>=0.1?Math.max(8,x.mm/max*100):0}%" title="${esc(x.t)}: ${esc(nf(x.mm,1))} mm/u"></i>`).join('');
+    const mid=pts[Math.floor(pts.length/2)];
+    $('r2ax').innerHTML=[pts[0],mid,pts[pts.length-1]].map(x=>'<span>'+esc(x.t)+'</span>').join('');
+    const wet=x=>x.mm>=0.1;
+    let msg;
+    if(!pts.some(wet))msg='Droog tot '+pts[pts.length-1].t;
+    else if(wet(pts[0])){const d=pts.find(x=>!wet(x));msg=d?'Nu regen, droog vanaf '+d.t:'Regen, de komende 2 uur'}
+    else msg='Regen vanaf '+pts.find(wet).t;
+    $('r2t').textContent=msg;
+  }catch(e){$('r2t').textContent='Regen komende 2 uur niet bereikbaar';$('r2bars').innerHTML='';$('r2ax').innerHTML=''}
+}
+setInterval(loadRain,5*60e3);
+tick();load();loadRain();
 }
 </script>
 </body>
