@@ -4,159 +4,147 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weer Zoeterwoude</title>
-<meta name="claude:search" content="Weerdashboard voor een wandtablet: de verwachting voor vandaag en kort voor morgen, gecombineerd uit het ECMWF- en het HARMONIE-model met de spreiding ertussen. Toont temperatuur, gevoelstemperatuur, kans op regen, verwachte opbrengst van zonnepanelen, het beste moment voor de wasmachine en de actuele KNMI-waarnemingen. Grote cijfers op een diepblauwe band met een grafiek per uur.">
+<meta name="claude:search" content="Weerdashboard voor een wandtablet: vandaag in grote cijfers en symbolen, een grafiek per uur en een strook met de komende vijf dagen. Gecombineerd uit het ECMWF- en het HARMONIE-model, met regenkans, zonuren, verwachte opbrengst van zonnepanelen, het beste wasmoment en de actuele KNMI-meting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#0d1b2a;--mute:#566579;--line:#dfe5ec;--band:#0b3d91;--bandink:#fff;--bandmute:#b9cdf0;--rain:#2f7de1;--sun:#f2a900;--temp:#e0482a;--card:#f3f6fa}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0a111d;--ink:#e6edf6;--mute:#93a3b8;--line:#22314a;--band:#10264a;--bandink:#f2f6fc;--bandmute:#8fa9d6;--rain:#5c9cf0;--sun:#f5b625;--temp:#ff6e4e;--card:#111b2c}
+:root{color-scheme:light;--bg:#fff;--ink:#0d1b2a;--mute:#566579;--line:#dfe5ec;--band:#0b3d91;--bandink:#fff;--bandmute:#b9cdf0;--rain:#2f7de1;--sun:#f2a900;--temp:#e0482a;--cloud:#9aa8b8;--card:#f3f6fa}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a111d;--ink:#e6edf6;--mute:#93a3b8;--line:#22314a;--band:#10264a;--bandink:#f2f6fc;--bandmute:#8fa9d6;--rain:#5c9cf0;--sun:#f5b625;--temp:#ff6e4e;--cloud:#7d8ca0;--card:#111b2c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-button,input{font:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
 a{color:inherit}
-header{background:var(--band);color:var(--bandink);padding:14px clamp(16px,3vw,36px) 20px}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px}
+.n{font-variation-settings:"wdth" 112;font-weight:800;line-height:1;white-space:nowrap}
+header{background:var(--band);color:var(--bandink);padding:12px clamp(16px,3vw,36px) 16px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
 .place{font-weight:700;font-size:18px}
 .place span{color:var(--bandmute);font-weight:400}
-.clock{font-variation-settings:"wdth" 112;font-weight:800;font-size:clamp(28px,4vw,44px);line-height:1}
-h1{font-variation-settings:"wdth" 112;font-weight:800;font-size:clamp(26px,3vw,40px);line-height:1.05;margin:10px 0 16px;max-width:34ch}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px clamp(16px,3vw,40px)}
-.kpi b{white-space:nowrap;display:block;font-variation-settings:"wdth" 112;font-weight:800;font-size:clamp(36px,4.6vw,64px);line-height:1;letter-spacing:-.01em}
-.kpi .l{color:var(--bandmute);font-size:15px;font-weight:600}
-.kpi small{display:block;color:var(--bandmute);font-size:14px;margin-top:6px}
-.pill{display:inline-block;background:var(--sun);color:#1b1300;font-weight:800;font-size:15px;padding:2px 10px;border-radius:99px;margin-top:8px}
-main{padding:14px clamp(16px,3vw,36px) 24px;max-width:1600px;margin:0 auto}
-.charthead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.charthead h2{margin:0}
-h2{font-size:18px;font-weight:700;margin:0 0 6px}
-.seg{display:flex;gap:4px;background:var(--card);border-radius:10px;padding:4px}
-.seg button{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer;font-weight:600}
-.seg button[aria-pressed=true]{background:var(--band);color:var(--bandink)}
-button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-#chart{display:block;width:100%;height:clamp(260px,36vh,400px);margin-top:4px}
+.clock{font-size:clamp(28px,3.6vw,42px)}
+.today{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:12px clamp(16px,3vw,40px);align-items:center;margin-top:8px}
+.wx{display:flex;align-items:center;gap:12px}
+.wx svg{width:clamp(64px,8vw,96px);height:auto;flex:none}
+.wx b{display:block;font-size:clamp(22px,2.4vw,30px);font-weight:800;line-height:1.1}
+.wx span{color:var(--bandmute);font-size:15px}
+.k .l{display:block;color:var(--bandmute);font-size:15px;font-weight:600}
+.k .n{font-size:clamp(38px,5vw,64px)}
+.k .n small{font-size:.5em;font-weight:700;color:var(--bandmute);margin-left:4px}
+.k .s{display:block;color:var(--bandmute);font-size:14px;margin-top:2px}
+.pill{display:inline-block;background:var(--sun);color:#1b1300;font-weight:800;font-size:14px;padding:1px 9px;border-radius:99px;vertical-align:middle;margin-left:6px}
+main{padding:8px clamp(16px,3vw,36px) 18px;max-width:1600px;margin:0 auto}
+h2{font-size:16px;font-weight:700;margin:0}
+#chart{display:block;width:100%;height:max(200px,27vh);margin-top:2px}
 #chart text{font-family:Archivo,system-ui,sans-serif}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
-.box{background:var(--card);border-radius:14px;padding:12px 16px}
-.big{font-variation-settings:"wdth" 112;font-weight:800;font-size:34px;line-height:1.05}
-.src{color:var(--mute);font-size:13px;margin:2px 0}
-dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:8px 0 0;font-size:15px}
-dt{color:var(--mute)}dd{margin:0;text-align:end;font-weight:600;white-space:nowrap}
-.wash{font-variation-settings:"wdth" 112;font-weight:800;font-size:30px;line-height:1.1;margin:4px 0}
-.links{list-style:none;padding:0;margin:10px 0 0}
-.links a{display:flex;align-items:center;min-height:44px;font-weight:600;border-top:1px solid var(--line);text-decoration:none}
-.links a::after{content:"↗";margin-inline-start:auto;color:var(--mute)}
-.report{font-size:15px;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-footer{color:var(--mute);font-size:13px;margin-top:18px;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:flex-start}
+.days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:6px}
+.day{display:grid;justify-items:center;gap:2px;background:var(--card);border:2px solid transparent;border-radius:14px;padding:8px 6px 10px;cursor:pointer;text-align:center}
+.day[aria-pressed=true]{border-color:var(--band);background:var(--bg)}
+:root[data-theme=dark] .day[aria-pressed=true]{border-color:var(--bandmute)}
+.day .dn{font-weight:700;font-size:16px}
+.day svg{width:52px;height:auto}
+.day .t{font-size:26px}
+.day .t small{font-size:.65em;color:var(--mute);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-weight:700;font-size:15px}
+.r{color:var(--rain)}.z{color:var(--ink)}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:4px;vertical-align:-.02em}
+.dot.r{background:var(--rain)}.dot.z{background:var(--sun)}
+.strip{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;margin-top:10px;font-size:15px}
+.strip b{font-weight:800}
+.strip .m{color:var(--mute)}
+.strip a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.strip .links{display:flex;gap:18px;margin-left:auto}
+footer{color:var(--mute);font-size:13px;margin-top:8px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:flex-start}
 footer p{margin:0;max-width:90ch}
 details{font-size:14px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)}
-.cfg{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:6px}
+.cfg{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 .cfg label{display:grid;gap:2px}
-.cfg input{width:9em;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.cfg button,.fs{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--band);color:var(--bandink);font-weight:600;cursor:pointer}
+.cfg input{width:9em;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.btn{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--band);color:var(--bandink);font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .err{color:var(--temp);font-weight:600}
-@media(orientation:landscape) and (min-width:900px) and (max-height:900px){
-header{padding:10px clamp(16px,3vw,36px) 14px}
-h1{font-size:clamp(24px,2.6vw,34px);margin:4px 0 8px;max-width:none}
-.kpi b{font-size:clamp(36px,4vw,54px)}
-.kpi small{font-size:13px;margin-top:2px}
-.pill{margin-top:4px}
-main{padding-top:8px}
-#chart{height:max(200px,27vh)}
-.charthead h2{font-size:16px}
-.grid{margin-top:6px}
-.box h2{margin:0}
-.box .src{margin:0}
-.seg button{min-height:40px}
-.box{padding:10px 14px}
-dl{font-size:14px;gap:0 10px}
-.big{font-size:30px}.wash{font-size:26px}
-.report{-webkit-line-clamp:3;font-size:14px}
-.links a{min-height:40px}
-}
-@media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.today{grid-template-columns:repeat(2,minmax(0,1fr))}.wx{grid-column:1/-1}.days{grid-template-columns:repeat(3,minmax(0,1fr))}.strip .links{margin-left:0}}
+@media(max-width:520px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
     <div class="place">Zoeterwoude <span id="date"></span></div>
-    <div class="clock" id="clock">--:--</div>
+    <div class="clock n" id="clock">--:--</div>
   </div>
-  <h1 id="title">Weer wordt geladen…</h1>
-  <div class="kpis">
-    <div class="kpi"><span class="l">Temperatuur</span><b id="kT">–</b><small id="kTs">&nbsp;</small></div>
-    <div class="kpi"><span class="l">Gevoelstemperatuur</span><b id="kF">–</b><small id="kFs">&nbsp;</small></div>
-    <div class="kpi"><span class="l">Kans op regen</span><b id="kR">–</b><small id="kRs">&nbsp;</small></div>
-    <div class="kpi"><span class="l">Zonnepanelen</span><b id="kS">–</b><span class="pill" id="kSv" hidden></span><small id="kSs">&nbsp;</small></div>
+  <div class="today">
+    <div class="wx"><span id="wxIcon"></span><div><b id="wxText">Laden…</b><span id="wxSub"></span></div></div>
+    <div class="k"><span class="l">Temperatuur</span><span class="n" id="kT">–</span><span class="s" id="kTs"></span></div>
+    <div class="k"><span class="l">Regen</span><span class="n" id="kR">–</span><span class="s" id="kRs"></span></div>
+    <div class="k"><span class="l">Zon</span><span class="n" id="kZ">–</span><span class="s" id="kZs"></span></div>
+    <div class="k"><span class="l">Zonnepanelen</span><span class="n" id="kS">–</span><span class="s" id="kSs"></span></div>
   </div>
 </header>
 <main>
-  <div class="charthead">
-    <h2 id="ctitle">Per uur</h2>
-    <div class="seg" role="group" aria-label="Dag">
-      <button id="bToday" aria-pressed="true">Vandaag</button>
-      <button id="bTomorrow" aria-pressed="false">Morgen</button>
-    </div>
-  </div>
-  <svg id="chart" role="img" aria-label="Grafiek per uur: temperatuur, kans op regen en zonne-opbrengst"></svg>
-  <div class="grid">
-    <section class="box" id="obs"><h2>Nu in Voorschoten</h2><p class="src">KNMI-meetstation wordt geladen…</p></section>
-    <section class="box" id="washbox"><h2>Wasmachine</h2><p class="src">Wordt berekend…</p></section>
-    <section class="box" id="tomorrow"><h2>Morgen</h2><p class="src">Wordt geladen…</p></section>
-    <section class="box">
-      <h2>Meer weer</h2>
-      <p class="report" id="report"></p>
-      <ul class="links">
-        <li><a href="https://www.noodweerbenelux.nl/" target="_blank" rel="noopener">NoodweerBenelux</a></li>
-        <li><a href="https://www.knmi.nl/nederland-nu/weer/waarschuwingen/zuid-holland" target="_blank" rel="noopener">KNMI-waarschuwingen Zuid-Holland</a></li>
-        <li><a href="https://www.knmi.nl/nederland-nu/weer/verwachtingen" target="_blank" rel="noopener">KNMI-verwachting</a></li>
-      </ul>
-    </section>
+  <h2 id="ctitle">Vandaag per uur</h2>
+  <svg id="chart" role="img" aria-label="Grafiek per uur: temperatuur, kans op regen en zonnestroom"></svg>
+  <div class="days" id="days"></div>
+  <div class="strip">
+    <span id="obs" class="m">KNMI Voorschoten laden…</span>
+    <span id="wash"></span>
+    <span class="links">
+      <a href="https://www.noodweerbenelux.nl/" target="_blank" rel="noopener">NoodweerBenelux ↗</a>
+      <a href="https://www.knmi.nl/nederland-nu/weer/waarschuwingen/zuid-holland" target="_blank" rel="noopener">KNMI-waarschuwingen ↗</a>
+    </span>
   </div>
   <footer>
-    <p id="status">Bronnen: ECMWF IFS 0,25° met ensemble (51 leden) en KNMI HARMONIE-AROME via Open-Meteo; waarnemingen KNMI-station Voorschoten (06215) via Buienradar.</p>
+    <p id="status"></p>
     <div>
-      <button class="fs" id="fs">Volledig scherm</button>
+      <button class="btn" id="fs">Volledig scherm</button>
       <details>
-        <summary>Instellingen zonnepanelen</summary>
+        <summary>Instellingen</summary>
         <form class="cfg" id="cfg">
           <label>Jaaropbrengst (kWh)<input id="cYear" type="number" min="100" max="50000" step="50" inputmode="numeric"></label>
           <label>Dakhelling (°)<input id="cTilt" type="number" min="0" max="90" step="1" inputmode="numeric"></label>
           <label>Wasprogramma (uur)<input id="cWash" type="number" min="1" max="4" step="0.5" inputmode="decimal"></label>
-          <button type="submit">Opslaan</button>
+          <button class="btn" type="submit">Opslaan</button>
         </form>
-        <p class="src">Aanname: 6 panelen op oost en 6 op west. De verwachte instraling op beide dakvlakken wordt geschaald zodat een gemiddeld jaar je jaaropbrengst geeft.</p>
+        <p>Aanname: 6 panelen op oost en 6 op west, geschaald op je jaaropbrengst. Regenkans: aandeel van 51 ECMWF-ensembleleden met regen, aangevuld met HARMONIE.</p>
       </details>
     </div>
   </footer>
 </main>
 <script>
 {
-const LAT=52.118,LON=4.497;
+const LAT=52.118,LON=4.497,DAYS=6;
 const MODELS=[{id:'ecmwf_ifs025',n:'ECMWF'},{id:'knmi_harmonie_arome_netherlands',n:'HARMONIE'}];
 const MONTH=[3,4.5,8,11.5,13.5,13.5,13.5,11.5,9,6,3.5,2.5];
 const MSUM=MONTH.reduce((a,b)=>a+b,0);
-const MNAME=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const DEF={year:3500,tilt:35,wash:2};
-const WASH_KWH=1;
+const SRC='ECMWF IFS 0,25° + ensemble en KNMI HARMONIE-AROME via Open-Meteo · KNMI-station Voorschoten via Buienradar.';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const nf=(v,d=0)=>v==null||!isFinite(v)?'–':Number(v).toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
 const deg=v=>nf(v)+'°';
+const r5=v=>v==null?null:Math.round(v/5)*5;
 const mean=a=>{a=a.filter(x=>x!=null&&isFinite(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
 const sum=a=>a.reduce((s,x)=>s+(x||0),0);
 const pct=(a,p)=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);const i=(s.length-1)*p,lo=Math.floor(i);return s[lo]+(s[Math.ceil(i)]-s[lo])*(i-lo)};
 const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const today=()=>dstr(new Date());
-const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return dstr(d)};
-const hourOf=t=>+t.slice(11,13);
+const dateAdd=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const today=()=>dateAdd(0);
 
 let cfg=(()=>{try{return {...DEF,...JSON.parse(localStorage.getItem('weer-cfg')||'{}')}}catch(e){return {...DEF}}})();
-let data=null,view=null,sun=null,lastOk=null;
+let data=null,sel=null,sun=null,lastOk=null;
+
+// symbolen
+const SUN='<g fill="var(--sun)"><circle cx="32" cy="30" r="11"/><g stroke="var(--sun)" stroke-width="4" stroke-linecap="round"><path d="M32 8v5M32 47v5M10 30h5M49 30h5M16.5 14.5l3.5 3.5M44 42l3.5 3.5M16.5 45.5l3.5-3.5M44 18l3.5-3.5"/></g></g>';
+const CLOUD=(x,y,c)=>`<path transform="translate(${x} ${y})" fill="${c}" d="M14 40h30a11 11 0 0 0 0-22 15 15 0 0 0-28.5 3A9.5 9.5 0 0 0 14 40z"/>`;
+const DROPS='<g stroke="var(--rain)" stroke-width="4" stroke-linecap="round"><path d="M22 50l-3 7M34 50l-3 7M46 50l-3 7"/></g>';
+const ICON={
+  zon:{t:'Zonnig',s:SUN},
+  half:{t:'Half bewolkt',s:'<g transform="translate(-6 -6) scale(.8)">'+SUN+'</g>'+CLOUD(6,6,'var(--cloud)')},
+  bewolkt:{t:'Bewolkt',s:CLOUD(2,2,'var(--cloud)')},
+  buien:{t:'Kans op buien',s:'<g transform="translate(-6 -8) scale(.75)">'+SUN+'</g>'+CLOUD(4,-4,'var(--cloud)')+DROPS},
+  regen:{t:'Regen',s:CLOUD(2,-4,'var(--cloud)')+DROPS}
+};
+const svgIcon=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[k].s}</svg>`;
 
 async function getJSON(u){
   const r=await fetch(u,{cache:'no-store'});
@@ -166,31 +154,30 @@ async function getJSON(u){
 }
 
 async function load(){
-  const base='https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+'&timezone=Europe%2FAmsterdam&forecast_days=2&models='+MODELS.map(m=>m.id).join(',');
+  const q='latitude='+LAT+'&longitude='+LON+'&timezone=Europe%2FAmsterdam&forecast_days='+DAYS;
+  const base='https://api.open-meteo.com/v1/forecast?'+q+'&models='+MODELS.map(m=>m.id).join(',');
   const res=await Promise.allSettled([
-    getJSON(base+'&hourly=temperature_2m,apparent_temperature,precipitation,cloud_cover,wind_speed_10m,global_tilted_irradiance&tilt='+cfg.tilt+'&azimuth=-90'),
+    getJSON(base+'&hourly=temperature_2m,apparent_temperature,precipitation,cloud_cover,sunshine_duration,global_tilted_irradiance&tilt='+cfg.tilt+'&azimuth=-90'),
     getJSON(base+'&hourly=global_tilted_irradiance&tilt='+cfg.tilt+'&azimuth=90'),
-    getJSON('https://ensemble-api.open-meteo.com/v1/ensemble?latitude='+LAT+'&longitude='+LON+'&timezone=Europe%2FAmsterdam&forecast_days=2&models=ecmwf_ifs025&hourly=temperature_2m,precipitation'),
+    getJSON('https://ensemble-api.open-meteo.com/v1/ensemble?'+q+'&models=ecmwf_ifs025&hourly=temperature_2m,precipitation'),
     getJSON('https://data.buienradar.nl/2.0/feed/json')
   ]);
   const [fc,west,ens,br]=res.map(r=>r.status==='fulfilled'?r.value:null);
   const errs=[];
-  if(!fc)errs.push('modelverwachting ('+res[0].reason.message+')');
+  if(!fc)errs.push('modellen');
   if(!ens)errs.push('ensemble');
-  if(!br)errs.push('KNMI-waarnemingen');
+  if(!br)errs.push('KNMI-meting');
   if(br)renderObs(br);
   if(fc){data=build(fc,west,ens);lastOk=new Date();renderAll()}
-  else if(!data){$('title').textContent='Verwachting nu niet bereikbaar'}
-  const t=lastOk?'Verwachting bijgewerkt om '+pad(lastOk.getHours())+':'+pad(lastOk.getMinutes())+'. ':'';
-  $('status').innerHTML=esc(t)+(errs.length?'<span class="err">Niet bereikbaar: '+esc(errs.join(', '))+'.</span> ':'')+'Bronnen: ECMWF IFS 0,25° met ensemble (51 leden) en KNMI HARMONIE-AROME via Open-Meteo; waarnemingen KNMI-station Voorschoten (06215) via Buienradar.';
+  else if(!data)$('wxText').textContent='Verwachting niet bereikbaar';
+  $('status').innerHTML=(lastOk?'Bijgewerkt '+pad(lastOk.getHours())+':'+pad(lastOk.getMinutes())+' · ':'')+(errs.length?'<span class="err">Niet bereikbaar: '+esc(errs.join(', '))+'</span> · ':'')+esc(SRC);
 }
 
-function series(d,v,m){if(!d||!d.hourly)return null;return d.hourly[v+'_'+m]||null}
-function at(a,i){return a&&a[i]!=null?a[i]:null}
+const series=(d,v,m)=>d&&d.hourly?d.hourly[v+'_'+m]||null:null;
+const at=(a,i)=>a&&a[i]!=null?a[i]:null;
 
 function build(fc,west,ens){
   const T=fc.hourly.time;
-  // ensemble per tijdstip
   const E={};
   if(ens&&ens.hourly){
     const h=ens.hourly,ks=Object.keys(h);
@@ -198,36 +185,35 @@ function build(fc,west,ens){
     const pk=ks.filter(k=>/^precipitation(_member\d+)?(_ecmwf\w*)?$/.test(k));
     h.time.forEach((t,i)=>{E[t]={t:tk.map(k=>h[k][i]).filter(x=>x!=null),p:pk.map(k=>h[k][i])}});
   }
-  const ref=1000-3*cfg.tilt; // jaarlijkse instraling (kWh/m²) op een oost/west-dak
-  const K=cfg.year/ref;
+  const K=cfg.year/(1000-3*cfg.tilt);
   const pvRaw=T.map((t,i)=>mean(MODELS.map(m=>{
     const e=at(series(fc,'global_tilted_irradiance',m.id),i),w=at(series(west,'global_tilted_irradiance',m.id),i);
     if(e==null&&w==null)return null;
-    return west?((e||0)+(w??e??0))/2:e;
+    return west?((e??w)+(w??e))/2:e;
   })));
   const rows=T.map((t,i)=>{
     const per=MODELS.map(m=>({n:m.n,
-      t:at(series(fc,'temperature_2m',m.id),i),
-      f:at(series(fc,'apparent_temperature',m.id),i),
-      p:at(series(fc,'precipitation',m.id),i)}));
+      t:at(series(fc,'temperature_2m',m.id),i),f:at(series(fc,'apparent_temperature',m.id),i),
+      p:at(series(fc,'precipitation',m.id),i),c:at(series(fc,'cloud_cover',m.id),i),
+      sd:at(series(fc,'sunshine_duration',m.id),i)}));
     const e=E[t]||{t:[],p:[]};
     const temps=per.map(x=>x.t).filter(x=>x!=null);
     const lo=Math.min(...temps,...(e.t.length?[pct(e.t,.1)]:[]));
     const hi=Math.max(...temps,...(e.t.length?[pct(e.t,.9)]:[]));
-    const mm=mean(per.map(x=>x.p));
     const ep=e.p.filter(x=>x!=null);
     const ensP=ep.length?ep.filter(x=>x>=0.1).length/ep.length*100:null;
-    const harm=per.find(x=>x.n==='HARMONIE').p;
+    const harm=per[1].p;
     let prob;
     if(ensP!=null&&harm!=null)prob=.7*ensP+.3*(harm>=0.1?100:0);
     else if(ensP!=null)prob=ensP;
-    else {const v=per.map(x=>x.p).filter(x=>x!=null);prob=v.length?v.filter(x=>x>=0.1).length/v.length*100:null}
+    else{const v=per.map(x=>x.p).filter(x=>x!=null);prob=v.length?v.filter(x=>x>=0.1).length/v.length*100:null}
     const g=pvRaw[i+1];
-    return {t,date:t.slice(0,10),h:hourOf(t),per,temp:mean(temps),feel:mean(per.map(x=>x.f)),
-      lo:isFinite(lo)?lo:null,hi:isFinite(hi)?hi:null,mm,prob,ens:e,harm,
+    return {t,date:t.slice(0,10),h:+t.slice(11,13),per,ens:e,harm,
+      temp:mean(temps),feel:mean(per.map(x=>x.f)),lo:isFinite(lo)?lo:null,hi:isFinite(hi)?hi:null,
+      mm:mean(per.map(x=>x.p)),cloud:mean(per.map(x=>x.c)),sd:mean(per.map(x=>x.sd)),prob,
       pv:g==null?null:K*g/1000};
   });
-  return {rows};
+  return {rows,dates:[...new Set(rows.map(r=>r.date))].filter(d=>d>=today()).slice(0,DAYS)};
 }
 
 function day(date){
@@ -236,20 +222,15 @@ function day(date){
   if(!rows.length)return null;
   const wake=rows.filter(r=>r.h>=7&&r.h<=23);
   const temps=rows.map(r=>r.temp).filter(x=>x!=null);
-  const perMax=MODELS.map(m=>({n:m.n,v:Math.max(...rows.map(r=>r.per.find(p=>p.n===m.n).t).filter(x=>x!=null))})).filter(x=>isFinite(x.v));
-  const perMin=MODELS.map(m=>({n:m.n,v:Math.min(...rows.map(r=>r.per.find(p=>p.n===m.n).t).filter(x=>x!=null))})).filter(x=>isFinite(x.v));
-  const feels=wake.map(r=>r.feel).filter(x=>x!=null);
-  // kans op regen over de dag (07-23 uur): aandeel ensembleleden met ≥0,3 mm
   let prob=null;
   const n=wake[0]&&wake[0].ens.p.length;
   if(n){
-    let wet=0;
-    for(let k=0;k<n;k++){if(sum(wake.map(r=>r.ens.p[k]))>=0.3)wet++}
+    let wet=0;for(let k=0;k<n;k++){if(sum(wake.map(r=>r.ens.p[k]))>=0.3)wet++}
     prob=wet/n*100;
     const hv=wake.map(r=>r.harm).filter(x=>x!=null);
     if(hv.length>=wake.length*.7)prob=.7*prob+.3*(sum(hv)>=0.3?100:0);
-  } else {
-    const v=MODELS.map(m=>sum(wake.map(r=>r.per.find(p=>p.n===m.n).p))).filter((x,i)=>wake.some(r=>r.per[i].p!=null));
+  }else{
+    const v=MODELS.map((m,i)=>wake.some(r=>r.per[i].p!=null)?sum(wake.map(r=>r.per[i].p)):null).filter(x=>x!=null);
     prob=v.length?v.filter(x=>x>=0.3).length/v.length*100:null;
   }
   const mm=sum(rows.map(r=>r.mm));
@@ -258,137 +239,119 @@ function day(date){
   const mo=+date.slice(5,7)-1,y=+date.slice(0,4);
   const typical=cfg.year*MONTH[mo]/MSUM/new Date(y,mo+1,0).getDate();
   const ratio=typical?kwh/typical:0;
-  const verdict=ratio>=1.3?'Topdag':ratio>=0.8?'Goede dag':ratio>=0.4?'Matige dag':'Slechte dag';
+  const verdict=ratio>=1.3?'Topdag':ratio>=0.8?'Goed':ratio>=0.4?'Matig':'Slecht';
+  const sunH=sum(rows.map(r=>r.sd))/3600;
+  const cl=mean(rows.filter(r=>r.h>=9&&r.h<=16).map(r=>r.cloud));
+  const icon=prob>=60&&mm>=1?'regen':prob>=35?'buien':cl==null?'half':cl<30?'zon':cl<75?'half':'bewolkt';
+  const feels=wake.map(r=>r.feel).filter(x=>x!=null);
   return {date,rows,tmin:Math.min(...temps),tmax:Math.max(...temps),
-    lo:Math.min(...rows.map(r=>r.lo).filter(x=>x!=null)),hi:Math.max(...rows.map(r=>r.hi).filter(x=>x!=null)),
-    perMax,perMin,fmin:Math.min(...feels),fmax:Math.max(...feels),prob,mm,wettest,kwh,typical,ratio,verdict,month:MNAME[mo]};
+    lo:Math.max(...rows.map(r=>r.lo).filter(x=>x!=null)),hi:Math.max(...rows.map(r=>r.hi).filter(x=>x!=null)),
+    fmax:Math.max(...feels),prob,mm,wettest,kwh,typical,ratio,verdict,sunH,icon};
 }
 
 function bestWash(d,fromHour){
   if(!d)return null;
   const len=Math.max(1,Math.round(cfg.wash));
-  const s=d.rows.filter(r=>r.h>=7&&r.h+len<=22&&r.h>=fromHour);
   let best=null;
-  for(const r of s){
-    const win=d.rows.filter(x=>x.h>=r.h&&x.h<r.h+len);
-    const k=sum(win.map(x=>x.pv));
-    const p=mean(win.map(x=>x.prob));
-    if(!best||k>best.kwh+0.01)best={h:r.h,len,kwh:k,prob:p};
+  for(const r of d.rows.filter(r=>r.h>=7&&r.h+len<=22&&r.h>=fromHour)){
+    const k=sum(d.rows.filter(x=>x.h>=r.h&&x.h<r.h+len).map(x=>x.pv));
+    if(!best||k>best.kwh+0.01)best={date:d.date,h:r.h,len,kwh:k};
   }
   return best;
 }
 
+const dayName=(date,short)=>{
+  if(date===today())return 'Vandaag';
+  if(date===dateAdd(1))return 'Morgen';
+  const [y,m,dd]=date.split('-').map(Number);
+  const t=new Date(y,m-1,dd).toLocaleDateString('nl-NL',short?{weekday:'long'}:{weekday:'long',day:'numeric',month:'long'});return t[0].toUpperCase()+t.slice(1);
+};
+
 function renderAll(){
   const now=new Date();
-  const td=day(today()),tm=day(tomorrow());
+  const td=day(today());
   if(!td)return;
-  // nacht-thema
   const night=sun?(now<sun.rise||now>new Date(sun.set.getTime()+30*60e3)):(now.getHours()<7||now.getHours()>=18);
   document.documentElement.dataset.theme=night?'dark':'light';
-  // titel
-  const rainW=td.prob==null?'':td.prob<20?'droog':td.prob<50?'kans op een bui':td.prob<80?'regen waarschijnlijk':'regen';
-  const sunW={Topdag:'een topdag voor je zonnepanelen','Goede dag':'een goede dag voor je zonnepanelen','Matige dag':'matig voor je zonnepanelen','Slechte dag':'weinig zon voor je zonnepanelen'}[td.verdict];
-  $('title').textContent='Vandaag '+deg(td.tmax)+(rainW?', '+rainW:'')+' en '+sunW;
-  $('kT').textContent=deg(td.tmin)+' / '+deg(td.tmax);
-  $('kTs').textContent='Max '+td.perMax.map(x=>x.n+' '+deg(x.v)).join(' · ')+(isFinite(td.hi)?' · spreiding '+deg(td.lo)+' tot '+deg(td.hi):'');
-  $('kF').textContent=deg(td.fmin)+' / '+deg(td.fmax);
-  $('kFs').textContent='Overdag tussen 07:00 en 23:00';
-  $('kR').textContent=td.prob==null?'–':nf(Math.round(td.prob/5)*5)+'%';
-  $('kRs').textContent='Ongeveer '+nf(td.mm,1)+' mm'+(td.wettest&&td.wettest.mm>=0.1?' · natste uur '+pad(td.wettest.h)+':00':'');
-  $('kS').textContent=nf(td.kwh,1)+' kWh';
-  $('kSv').hidden=false;$('kSv').textContent=td.verdict;
-  $('kSs').textContent='Normaal in '+td.month+': ≈ '+nf(td.typical,1)+' kWh per dag';
+  // vandaag
+  $('wxIcon').innerHTML=svgIcon(td.icon);
+  $('wxText').textContent=ICON[td.icon].t;
+  $('wxSub').textContent='voelt als '+deg(td.fmax);
+  $('kT').innerHTML=esc(deg(td.tmax))+'<small>'+esc(deg(td.tmin))+'</small>';
+  $('kTs').textContent=isFinite(td.hi)&&isFinite(td.lo)?'spreiding '+deg(Math.min(td.lo,td.tmax))+'–'+deg(Math.max(td.hi,td.tmax)):'';
+  $('kR').textContent=td.prob==null?'–':nf(r5(td.prob))+'%';
+  $('kRs').textContent=td.mm<0.1?'droog':nf(td.mm,1)+' mm'+(td.wettest&&td.wettest.mm>=0.1?' · vooral rond '+pad(td.wettest.h)+' u':'');
+  $('kZ').innerHTML=esc(nf(td.sunH,td.sunH<10?1:0))+'<small>uur</small>';
+  $('kZs').textContent='zonneschijn';
+  $('kS').innerHTML=esc(nf(td.kwh,1))+'<small>kWh</small>';
+  $('kSs').innerHTML='<span class="pill" style="margin:0">'+esc(td.verdict)+'</span>';
+  // dagen
+  if(!sel||!data.dates.includes(sel))sel=today();
+  $('days').innerHTML=data.dates.map(dt=>{
+    const d=day(dt);
+    return `<button class="day" data-d="${esc(dt)}" aria-pressed="${dt===sel}">
+      <span class="dn">${esc(dayName(dt,true))}</span>${svgIcon(d.icon)}
+      <span class="t n">${esc(deg(d.tmax))} <small>${esc(deg(d.tmin))}</small></span>
+      <span class="chips"><span class="r"><span class="dot r"></span>${esc(nf(r5(d.prob)))}%</span><span class="z"><span class="dot z"></span>${esc(nf(d.kwh,1))} kWh</span></span>
+    </button>`}).join('');
   // wasmachine
-  const h=now.getHours();
-  let w=bestWash(td,h+(now.getMinutes()>30?1:0)),wday='Vandaag';
-  const wt=bestWash(tm,0);
-  let note='';
-  if(!w||w.kwh<0.15){if(wt&&wt.kwh>(w?w.kwh:0)){note=(!w||w.kwh<0.05)?'Vandaag komt er geen zonnestroom meer.':'Vandaag levert geen enkel blok veel op.';w=wt;wday='Morgen'}}
-  else if(wt&&wt.kwh>w.kwh*1.5&&wt.kwh-w.kwh>0.5)note='Morgen om '+pad(wt.h)+':00 levert ≈ '+nf(wt.kwh,1)+' kWh, dus wachten loont.';
-  if(w){
-    const cover=Math.min(100,Math.round(w.kwh/WASH_KWH*100));
-    $('washbox').innerHTML='<h2>Wasmachine</h2><p class="src">Beste moment ('+esc(nf(cfg.wash,1))+' uur, de meeste zonnestroom)</p>'+
-      '<div class="wash">'+esc(wday)+' <span style="white-space:nowrap">'+pad(w.h)+':00–'+pad(w.h+w.len)+':00</span></div>'+
-      '<dl><dt>Zonnestroom</dt><dd>≈ '+esc(nf(w.kwh,1))+' kWh</dd><dt>Dekt wasbeurt (≈ 1 kWh)</dt><dd>'+cover+'%</dd><dt>Kans op regen</dt><dd>'+esc(nf(w.prob))+'%</dd></dl>'+
-      (note?'<p class="src">'+esc(note)+'</p>':'');
-  } else $('washbox').innerHTML='<h2>Wasmachine</h2><p class="src">Geen geschikt moment gevonden.</p>';
-  // morgen
-  if(tm){
-    const wm=bestWash(tm,0);
-    $('tomorrow').innerHTML='<h2>Morgen</h2><div class="big">'+deg(tm.tmin)+' / '+deg(tm.tmax)+'</div>'+
-      '<p class="src">Max '+esc(tm.perMax.map(x=>x.n+' '+deg(x.v)).join(' · '))+'</p>'+
-      '<dl><dt>Gevoel</dt><dd>'+deg(tm.fmin)+' / '+deg(tm.fmax)+'</dd><dt>Kans op regen</dt><dd>'+esc(nf(Math.round(tm.prob/5)*5))+'% · '+esc(nf(tm.mm,1))+' mm</dd>'+
-      '<dt>Zonnepanelen</dt><dd>'+esc(nf(tm.kwh,1))+' kWh · '+esc(tm.verdict.toLowerCase())+'</dd>'+
-      (wm?'<dt>Wasmachine</dt><dd>'+pad(wm.h)+':00–'+pad(wm.h+wm.len)+':00</dd>':'')+'</dl>';
-  }
-  if(view==null)view=h>=19&&tm?'m':'v';
-  setView(view);
-}
-
-function setView(v){
-  view=v;
-  $('bToday').setAttribute('aria-pressed',v==='v');
-  $('bTomorrow').setAttribute('aria-pressed',v==='m');
-  $('ctitle').textContent=(v==='v'?'Vandaag':'Morgen')+' per uur';
+  let w=bestWash(td,now.getHours()+(now.getMinutes()>30?1:0));
+  if(!w||w.kwh<0.15){for(const dt of data.dates.slice(1)){const x=bestWash(day(dt),0);if(x&&x.kwh>=0.15){w=x;break}}}
+  $('wash').innerHTML=w?'<b>Wasmachine</b> '+esc(dayName(w.date).toLowerCase())+' '+pad(w.h)+':00–'+pad(w.h+w.len)+':00 <span class="m">≈ '+esc(nf(w.kwh,1))+' kWh zon</span>':'';
   draw();
 }
 
 const NS='http://www.w3.org/2000/svg';
 function draw(){
   const svg=$('chart');
-  const d=data&&day(view==='m'?tomorrow():today());
+  const d=data&&day(sel||today());
   if(!d){svg.innerHTML='';return}
+  $('ctitle').textContent=dayName(d.date)+' per uur';
   const W=svg.clientWidth,H=svg.clientHeight;
   if(!W||!H)return;
-  const css=getComputedStyle(document.documentElement);
-  const C=k=>css.getPropertyValue(k).trim();
+  const css=getComputedStyle(document.documentElement),C=k=>css.getPropertyValue(k).trim();
   const rows=d.rows.filter(r=>r.h>=6);
-  const n=rows.length,ml=44,mr=12,top=22,bot=22;
+  const n=rows.length,ml=40,mr=8,top=18,bot=20;
   const bw=(W-ml-mr)/n,X=k=>ml+bw*(k+.5);
-  const gap=26,ih=H-top-bot-gap*2;
-  const hT=ih*.44,hR=ih*.26,hS=ih*.30;
+  const gap=22,ih=H-top-bot-gap*2;
+  const hT=ih*.42,hR=ih*.28,hS=ih*.30;
   const yT0=top,yR0=yT0+hT+gap,yS0=yR0+hR+gap;
   const fs=W<600?12:13;
-  let s='';
   const txt=(x,y,t,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.fs||fs}" fill="${o.c||C('--mute')}" text-anchor="${o.a||'middle'}" font-weight="${o.w||400}">${esc(t)}</text>`;
+  const every=bw<34?3:2;
+  let s='';
   // temperatuur
   const tv=rows.flatMap(r=>[r.lo,r.hi,r.temp,r.feel]).filter(x=>x!=null);
-  const tmin=Math.floor(Math.min(...tv))-1,tmax=Math.ceil(Math.max(...tv))+1;
+  const tmin=Math.floor(Math.min(...tv))-1,tmax=Math.ceil(Math.max(...tv))+2;
   const yT=v=>yT0+hT-(v-tmin)/(tmax-tmin)*hT;
-  const step=Math.max(1,Math.ceil((tmax-tmin)/4));
-  for(let v=Math.ceil(tmin/step)*step;v<=tmax;v+=step){s+=`<line x1="${ml}" x2="${W-mr}" y1="${yT(v)}" y2="${yT(v)}" stroke="${C('--line')}"/>`+txt(ml-8,yT(v)+4,v+'°',{a:'end'})}
   const band=rows.map((r,k)=>r.hi!=null?`${X(k)},${yT(r.hi)}`:null).filter(Boolean).concat(rows.map((r,k)=>r.lo!=null?`${X(k)},${yT(r.lo)}`:null).filter(Boolean).reverse());
-  if(band.length)s+=`<polygon points="${band.join(' ')}" fill="${C('--temp')}" opacity=".16"/>`;
-  const line=(key,dash,wid)=>{const p=rows.map((r,k)=>r[key]!=null?`${X(k).toFixed(1)},${yT(r[key]).toFixed(1)}`:null).filter(Boolean);return p.length?`<polyline points="${p.join(' ')}" fill="none" stroke="${C('--temp')}" stroke-width="${wid}" stroke-linejoin="round" stroke-linecap="round" ${dash?'stroke-dasharray="5 5" opacity=".75"':''}/>`:''};
+  if(band.length)s+=`<polygon points="${band.join(' ')}" fill="${C('--temp')}" opacity=".15"/>`;
+  const line=(key,dash,wid)=>{const p=rows.map((r,k)=>r[key]!=null?`${X(k).toFixed(1)},${yT(r[key]).toFixed(1)}`:null).filter(Boolean);return p.length?`<polyline points="${p.join(' ')}" fill="none" stroke="${C('--temp')}" stroke-width="${wid}" stroke-linejoin="round" stroke-linecap="round" ${dash?'stroke-dasharray="5 5" opacity=".7"':''}/>`:''};
   s+=line('feel',true,2)+line('temp',false,3);
-  const every=bw<34?3:2;
-  rows.forEach((r,k)=>{if(r.temp!=null&&k%every===0)s+=txt(X(k),yT(r.temp)-9,nf(r.temp)+'°',{c:C('--ink'),w:700})});
-  s+=txt(ml,yT0-8,'Temperatuur (lijn), gevoel (stippel), spreiding modellen (vlak)',{a:'start',c:C('--ink'),w:600});
+  rows.forEach((r,k)=>{if(r.temp!=null&&k%every===0)s+=txt(X(k),yT(r.temp)-8,nf(r.temp)+'°',{c:C('--ink'),w:700})});
+  s+=txt(0,yT0+4,'°C',{a:'start',w:700,c:C('--temp')});
   // regen
-  s+=txt(ml,yR0-8,'Kans op regen (%) en hoeveelheid',{a:'start',c:C('--ink'),w:600});
+  s+=txt(0,yR0+12,'Regen',{a:'start',w:700,c:C('--rain')});
   s+=`<line x1="${ml}" x2="${W-mr}" y1="${yR0+hR}" y2="${yR0+hR}" stroke="${C('--line')}"/>`;
   rows.forEach((r,k)=>{
     if(r.prob==null)return;
     const bh=Math.max(1,r.prob/100*hR),op=r.mm==null?.5:Math.min(1,.35+r.mm/2);
     s+=`<rect x="${(X(k)-bw*.36).toFixed(1)}" y="${(yR0+hR-bh).toFixed(1)}" width="${(bw*.72).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${C('--rain')}" opacity="${op.toFixed(2)}"/>`;
-    if(r.prob>=15&&(k%every===0||r.prob>=50))s+=txt(X(k),yR0+hR-bh-4,nf(Math.round(r.prob/5)*5)+'%',{fs:fs-1});
+    if(r.prob>=15&&(k%every===0||r.prob>=50))s+=txt(X(k),yR0+hR-bh-4,nf(r5(r.prob))+'%',{fs:fs-1});
   });
   // zon
   const pmax=Math.max(0.5,...rows.map(r=>r.pv||0));
   const yS=v=>yS0+hS-v/pmax*hS;
-  const w=bestWash(d,view==='v'?new Date().getHours():0);
-  if(w&&w.kwh>=0.15){const k0=rows.findIndex(r=>r.h===w.h);if(k0>=0){s+=`<rect x="${(X(k0)-bw/2).toFixed(1)}" y="${yS0-4}" width="${(bw*w.len).toFixed(1)}" height="${hS+4}" fill="${C('--sun')}" opacity=".16" rx="4"/>`}}
-  s+=txt(ml,yS0-8,'Zonnepanelen (kWh per uur) · geel vlak: beste moment wasmachine',{a:'start',c:C('--ink'),w:600});
-  s+=`<line x1="${ml}" x2="${W-mr}" y1="${yS0+hS}" y2="${yS0+hS}" stroke="${C('--line')}"/>`+txt(ml-8,yS(pmax)+4,nf(pmax,1),{a:'end'});
+  const w=bestWash(d,d.date===today()?new Date().getHours():0);
+  if(w&&w.kwh>=0.15){const k0=rows.findIndex(r=>r.h===w.h);if(k0>=0)s+=`<rect x="${(X(k0)-bw/2).toFixed(1)}" y="${yS0-2}" width="${(bw*w.len).toFixed(1)}" height="${hS+2}" fill="${C('--sun')}" opacity=".18" rx="4"/>`}
+  s+=txt(0,yS0+12,'Zon',{a:'start',w:700,c:C('--sun')});
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${yS0+hS}" y2="${yS0+hS}" stroke="${C('--line')}"/>`;
   rows.forEach((r,k)=>{
     if(!r.pv)return;
-    const bh=r.pv/pmax*hS;
-    s+=`<rect x="${(X(k)-bw*.36).toFixed(1)}" y="${yS(r.pv).toFixed(1)}" width="${(bw*.72).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${C('--sun')}"/>`;
+    s+=`<rect x="${(X(k)-bw*.36).toFixed(1)}" y="${yS(r.pv).toFixed(1)}" width="${(bw*.72).toFixed(1)}" height="${(r.pv/pmax*hS).toFixed(1)}" rx="2" fill="${C('--sun')}"/>`;
   });
-  // uren
-  rows.forEach((r,k)=>{if(k%every===0)s+=txt(X(k),H-6,pad(r.h)+':00',{fs:fs-1})});
-  // nu-lijn
-  if(view==='v'){const now=new Date(),k=rows.findIndex(r=>r.h===now.getHours());if(k>=0){const x=X(k)-bw/2+bw*now.getMinutes()/60;s+=`<line x1="${x}" x2="${x}" y1="${top-4}" y2="${H-bot}" stroke="${C('--ink')}" stroke-width="1.5" stroke-dasharray="2 3"/>`+txt(x+4,top+8,'nu',{a:'start',c:C('--ink'),w:700})}}
+  rows.forEach((r,k)=>{if(k%every===0)s+=txt(X(k),H-5,pad(r.h)+':00',{fs:fs-1})});
+  if(d.date===today()){const now=new Date(),k=rows.findIndex(r=>r.h===now.getHours());if(k>=0){const x=X(k)-bw/2+bw*now.getMinutes()/60;s+=`<line x1="${x}" x2="${x}" y1="${top-4}" y2="${H-bot}" stroke="${C('--ink')}" stroke-width="1.5" stroke-dasharray="2 3"/>`+txt(x+4,top+6,'nu',{a:'start',c:C('--ink'),w:700})}}
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   svg.innerHTML=s;
 }
@@ -396,21 +359,12 @@ function draw(){
 function renderObs(br){
   const a=br.actual||{};
   if(a.sunrise&&a.sunset)sun={rise:new Date(a.sunrise),set:new Date(a.sunset)};
-  const st=(a.stationmeasurements||[]).find(x=>x.stationid===6215)||(a.stationmeasurements||[]).find(x=>/Voorschoten/.test(x.stationname||''));
-  const rep=br.forecast&&br.forecast.weatherreport;
-  if(rep)$('report').textContent=(rep.summary||'').trim()+' (weerbericht Buienradar)';
-  if(!st){$('obs').innerHTML='<h2>Nu in Voorschoten</h2><p class="src">Geen meting beschikbaar.</p>';return}
-  const v=(x,d=0,u='')=>x==null?'–':nf(x,d)+u;
+  const list=a.stationmeasurements||[];
+  const st=list.find(x=>x.stationid===6215)||list.find(x=>/Voorschoten/.test(x.stationname||''));
+  if(!st){$('obs').textContent='KNMI Voorschoten: geen meting';return}
   const tm=st.timestamp?st.timestamp.slice(11,16):'';
-  $('obs').innerHTML='<h2>Nu in Voorschoten</h2><p class="src">KNMI-meetstation, meting van '+esc(tm)+'</p>'+
-    '<div class="big">'+esc(v(st.temperature,1,'°'))+'</div><p class="src">'+esc(st.weatherdescription||'')+'</p>'+
-    '<dl><dt>Gevoel</dt><dd>'+esc(v(st.feeltemperature,1,'°'))+'</dd>'+
-    '<dt>Wind</dt><dd>'+esc((st.winddirection||'')+' '+v(st.windspeedBft,0,' Bft'))+'</dd>'+
-    '<dt>Windstoten</dt><dd>'+esc(v(st.windgusts!=null?st.windgusts*3.6:null,0,' km/u'))+'</dd>'+
-    '<dt>Luchtvochtigheid</dt><dd>'+esc(v(st.humidity,0,'%'))+'</dd>'+
-    '<dt>Regen 1 uur / 24 uur</dt><dd>'+esc(v(st.rainFallLastHour,1)+' / '+v(st.rainFallLast24Hour,1,' mm'))+'</dd>'+
-    '<dt>Zoninstraling</dt><dd>'+esc(v(st.sunpower,0,' W/m²'))+'</dd>'+
-    '<dt>Luchtdruk</dt><dd>'+esc(v(st.airpressure,0,' hPa'))+'</dd></dl>';
+  $('obs').className='';
+  $('obs').innerHTML='<b>Nu Voorschoten</b> '+esc(nf(st.temperature,1))+'° <span class="m">· voelt als '+esc(nf(st.feeltemperature,0))+'° · '+esc((st.winddirection||'')+' '+nf(st.windspeedBft))+' Bft'+(st.rainFallLastHour>0?' · '+esc(nf(st.rainFallLastHour,1))+' mm/u':'')+' · '+esc(tm)+'</span>';
 }
 
 function tick(){
@@ -419,8 +373,7 @@ function tick(){
   $('date').textContent=now.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
 }
 
-$('bToday').addEventListener('click',()=>setView('v'));
-$('bTomorrow').addEventListener('click',()=>setView('m'));
+$('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;sel=b.dataset.d;for(const x of document.querySelectorAll('.day'))x.setAttribute('aria-pressed',x===b);draw()});
 $('cYear').value=cfg.year;$('cTilt').value=cfg.tilt;$('cWash').value=cfg.wash;
 $('cfg').addEventListener('submit',e=>{
   e.preventDefault();
@@ -429,16 +382,17 @@ $('cfg').addEventListener('submit',e=>{
   load();
 });
 $('fs').addEventListener('click',async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){}});
-// scherm aan houden op de wandtablet
 let lock=null;
 async function wake(){try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){}}
 document.addEventListener('click',wake);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();load()}});
 const ro=new ResizeObserver(()=>draw());ro.observe($('chart'));
 let lastDay=today();
-setInterval(()=>{tick();if(today()!==lastDay){lastDay=today();view=null;renderAll()}},15e3);
+setInterval(()=>{tick();if(today()!==lastDay){lastDay=today();sel=null;if(data)renderAll()}},15e3);
 setInterval(()=>{if(data)renderAll()},5*60e3);
 setInterval(load,15*60e3);
+let selTimer=null;
+$('days').addEventListener('click',()=>{clearTimeout(selTimer);selTimer=setTimeout(()=>{sel=today();if(data)renderAll()},3*60e3)});
 tick();load();
 }
 </script>
