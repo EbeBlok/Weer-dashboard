@@ -7,69 +7,77 @@
 <meta name="claude:search" content="Weerdashboard voor een wandtablet: vandaag in grote cijfers en symbolen, een grafiek per uur en een strook met de komende vijf dagen. Gecombineerd uit het ECMWF- en het HARMONIE-model, met buienradar, regenkans, zonuren, verwachte opbrengst van zonnepanelen, het beste wasmoment en de actuele KNMI-meting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#0d1b2a;--mute:#566579;--line:#dfe5ec;--band:#0b3d91;--bandink:#fff;--bandmute:#b9cdf0;--rain:#2f7de1;--sun:#f2a900;--temp:#e0482a;--cloud:#9aa8b8;--card:#f3f6fa}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0a111d;--ink:#e6edf6;--mute:#93a3b8;--line:#22314a;--band:#10264a;--bandink:#f2f6fc;--bandmute:#8fa9d6;--rain:#5c9cf0;--sun:#f5b625;--temp:#ff6e4e;--cloud:#7d8ca0;--card:#111b2c}
+:root{color-scheme:dark;--ink:#fff;--mute:rgba(255,255,255,.74);--line:rgba(255,255,255,.2);--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.26);--edge:rgba(255,255,255,.2);--rain:#a9dcff;--sun:#ffc94a;--temp:#ffffff;--cloud:rgba(255,255,255,.9);--g1:#34393d;--g2:#6c7377}
+:root[data-sky=zon]{--g1:#9c3f17;--g2:#e0902c}
+:root[data-sky=half]{--g1:#56463a;--g2:#a8845a}
+:root[data-sky=bewolkt]{--g1:#2f3437;--g2:#666d71}
+:root[data-sky=buien]{--g1:#283b38;--g2:#5a756b}
+:root[data-sky=regen]{--g1:#1f272b;--g2:#435257}
+:root[data-sky=nacht]{--g1:#0b0d11;--g2:#262a31}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow-x:clip}
+html{background:var(--g1)}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--g1) 0%,var(--g2) 100%) fixed;color:var(--ink);font:16px/1.4 Outfit,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
 a{color:inherit}
-.n{font-variation-settings:"wdth" 112;font-weight:800;line-height:1;white-space:nowrap}
-header{background:var(--band);color:var(--bandink);padding:12px clamp(16px,3vw,36px) 16px}
+.n{font-weight:300;line-height:1;white-space:nowrap;letter-spacing:-.02em}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:22px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+header{padding:14px clamp(16px,3vw,36px) 6px}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.place{font-weight:700;font-size:18px}
-.place span{color:var(--bandmute);font-weight:400}
-.clock{font-size:clamp(28px,3.6vw,42px)}
-.today{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:12px clamp(16px,3vw,40px);align-items:center;margin-top:8px}
-.wx{display:flex;align-items:center;gap:12px}
-.wx svg{width:clamp(64px,8vw,96px);height:auto;flex:none}
-.wx b{display:block;font-size:clamp(22px,2.4vw,30px);font-weight:800;line-height:1.1}
-.wx span{color:var(--bandmute);font-size:15px}
-.k .l{display:block;color:var(--bandmute);font-size:15px;font-weight:600}
-.k .n{font-size:clamp(38px,5vw,64px)}
-.k .n small{font-size:.5em;font-weight:700;color:var(--bandmute);margin-left:4px}
-.k .s{display:block;color:var(--bandmute);font-size:14px;margin-top:2px}
-.pill{display:inline-block;background:var(--sun);color:#1b1300;font-weight:800;font-size:14px;padding:1px 9px;border-radius:99px;vertical-align:middle;margin-left:6px}
-main{padding:8px clamp(16px,3vw,36px) 18px;max-width:1600px;margin:0 auto}
-h2{font-size:16px;font-weight:700;margin:0}
-#chart{display:block;width:100%;height:max(240px,39vh);margin-top:2px}
-#chart text{font-family:Archivo,system-ui,sans-serif}
-.days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:6px}
-.day{display:grid;justify-items:center;gap:2px;background:var(--card);border:2px solid transparent;border-radius:14px;padding:8px 6px 10px;cursor:pointer;text-align:center}
-.day[aria-pressed=true]{border-color:var(--band);background:var(--bg)}
-:root[data-theme=dark] .day[aria-pressed=true]{border-color:var(--bandmute)}
-.day .dn{font-weight:700;font-size:16px}
-.day svg{width:52px;height:auto}
-.day .t{font-size:26px}
-.day .t small{font-size:.65em;color:var(--mute);font-weight:700}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-weight:700;font-size:15px}
+.place{font-weight:600;font-size:19px}
+.place span{color:var(--mute);font-weight:400}
+.clock{font-size:clamp(30px,3.8vw,46px);font-weight:400}
+.today{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:12px clamp(16px,3vw,40px);align-items:center;margin-top:6px}
+.wx{display:flex;align-items:center;gap:14px}
+.wx svg{width:clamp(70px,8vw,100px);height:auto;flex:none;filter:drop-shadow(0 4px 12px rgba(0,0,0,.18))}
+.wx b{display:block;font-size:clamp(24px,2.5vw,32px);font-weight:600;line-height:1.1}
+.wx span{color:var(--mute);font-size:16px}
+.k .l{display:block;color:var(--mute);font-size:15px;font-weight:500}
+.k .n{font-size:clamp(44px,5.4vw,72px)}
+.k .n small{font-size:.42em;font-weight:500;color:var(--mute);margin-left:4px;letter-spacing:0}
+.k .s{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.pill{display:inline-block;background:var(--sun);color:#241800;font-weight:700;font-size:14px;padding:2px 11px;border-radius:99px;vertical-align:middle}
+main{padding:10px clamp(16px,3vw,36px) 18px;max-width:1600px;margin:0 auto}
+h2{font-size:16px;font-weight:600;margin:0}
+.chartbox{padding:12px 14px 6px}
+#chart{display:block;width:100%;height:max(220px,33vh);margin-top:2px}
+#chart text{font-family:Outfit,system-ui,sans-serif}
+.days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:10px}
+.day{display:grid;justify-items:center;gap:2px;background:var(--glass);border:1px solid var(--edge);border-radius:20px;padding:10px 6px 12px;cursor:pointer;text-align:center;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:background .2s}
+.day[aria-pressed=true]{background:var(--glass2);border-color:rgba(255,255,255,.55)}
+.day .dn{font-weight:600;font-size:16px}
+.day svg{width:50px;height:auto}
+.day .t{font-size:28px;font-weight:400}
+.day .t small{font-size:.62em;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;font-weight:600;font-size:15px}
 .r{color:var(--rain)}.z{color:var(--ink)}
-.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:4px;vertical-align:-.02em}
+.dot{display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-right:4px;vertical-align:-.02em}
 .dot.r{background:var(--rain)}.dot.z{background:var(--sun)}
-.strip{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;margin-top:10px;font-size:15px}
-.strip b{font-weight:800}
+.strip{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;margin-top:12px;padding:4px 18px;font-size:15px}
+.strip b{font-weight:700}
 .strip .m{color:var(--mute)}
-.strip a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.strip a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;text-decoration:none}
 .strip .links{display:flex;gap:18px;margin-left:auto}
-footer{color:var(--mute);font-size:13px;margin-top:8px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:flex-start}
+footer{color:var(--mute);font-size:13px;margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:flex-start}
 footer p{margin:0;max-width:90ch}
 details{font-size:14px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)}
 .cfg{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 .cfg label{display:grid;gap:2px}
-.cfg input{width:9em;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.btn{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--band);color:var(--bandink);font-weight:600;cursor:pointer}
+.cfg input{width:9em;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--edge);border-radius:12px;background:var(--glass);color:var(--ink)}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--edge);border-radius:99px;background:var(--glass2);color:var(--ink);font-weight:600;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.err{color:var(--temp);font-weight:600}
-.mid{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,440px);gap:16px;align-items:start}
-.radar img{display:block;width:100%;height:auto;aspect-ratio:500/512;border-radius:12px;background:var(--card);margin-top:4px}
-.r2{margin-top:6px}
-.r2 b{font-size:15px;font-weight:800}
-.r2bars{display:flex;align-items:flex-end;gap:2px;height:38px;margin-top:4px;border-bottom:1px solid var(--line)}
+.err{color:var(--sun);font-weight:600}
+.mid{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,33vw,430px);gap:16px;align-items:start}
+.radar{padding:12px 14px 10px}
+.radar img{display:block;width:100%;height:auto;aspect-ratio:500/512;border-radius:14px;background:rgba(0,0,0,.15);margin-top:6px}
+.r2{margin-top:8px}
+.r2 b{font-size:15px;font-weight:700}
+.r2bars{display:flex;align-items:flex-end;gap:2px;height:36px;margin-top:4px;border-bottom:1px solid var(--line)}
 .r2bars i{flex:1;background:var(--rain);border-radius:2px 2px 0 0;min-height:1px}
 .r2ax{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
-@media(max-width:1000px){.mid{grid-template-columns:minmax(0,1fr)}.radar{max-width:520px}.today{grid-template-columns:repeat(2,minmax(0,1fr))}.wx{grid-column:1/-1}.days{grid-template-columns:repeat(3,minmax(0,1fr))}.strip .links{margin-left:0}}
+@media(max-width:1000px){.mid{grid-template-columns:minmax(0,1fr)}.radar{max-width:560px}.today{grid-template-columns:repeat(2,minmax(0,1fr))}.wx{grid-column:1/-1}.days{grid-template-columns:repeat(3,minmax(0,1fr))}.strip .links{margin-left:0}}
 @media(max-width:520px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -89,16 +97,16 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 </header>
 <main>
   <div class="mid"><div class="left">
-  <h2 id="ctitle">Vandaag per uur</h2>
-  <svg id="chart" role="img" aria-label="Grafiek per uur: temperatuur, kans op regen en het beste moment voor de wasmachine"></svg>
+  <div class="glass chartbox"><h2 id="ctitle">Vandaag per uur</h2>
+  <svg id="chart" role="img" aria-label="Grafiek per uur: temperatuur, kans op regen en het beste moment voor de wasmachine"></svg></div>
   <div class="days" id="days"></div>
   </div>
-  <aside class="radar">
+  <aside class="glass radar">
     <h2>Buienradar</h2>
     <img id="radarImg" alt="Animatie van de neerslagradar van Nederland" width="500" height="512">
     <div class="r2"><b id="r2t">Regen komende 2 uur</b><div class="r2bars" id="r2bars"></div><div class="r2ax" id="r2ax"></div></div>
   </aside></div>
-  <div class="strip">
+  <div class="glass strip">
     <span id="obs" class="m">KNMI Voorschoten laden…</span>
     <span id="wash"></span>
     <span class="links">
@@ -288,7 +296,7 @@ function renderAll(){
   const td=day(today());
   if(!td)return;
   const night=sun?(now<sun.rise||now>new Date(sun.set.getTime()+30*60e3)):(now.getHours()<7||now.getHours()>=18);
-  document.documentElement.dataset.theme=night?'dark':'light';
+  document.documentElement.dataset.sky=night?'nacht':td.icon;
   // vandaag
   $('wxIcon').innerHTML=svgIcon(td.icon);
   $('wxText').textContent=ICON[td.icon].t;
@@ -300,7 +308,7 @@ function renderAll(){
   $('kZ').innerHTML=esc(nf(td.sunH,td.sunH<10?1:0))+'<small>uur</small>';
   $('kZs').textContent='zonneschijn';
   $('kS').innerHTML=esc(nf(td.kwh,1))+'<small>kWh</small>';
-  $('kSs').innerHTML='<span class="pill" style="margin:0">'+esc(td.verdict)+'</span>';
+  $('kSs').innerHTML='<span class="pill">'+esc(td.verdict)+'</span>';
   // dagen
   if(!sel||!data.dates.includes(sel))sel=today();
   $('days').innerHTML=data.dates.map(dt=>{
