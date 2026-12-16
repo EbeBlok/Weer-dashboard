@@ -90,7 +90,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 <main>
   <div class="mid"><div class="left">
   <h2 id="ctitle">Vandaag per uur</h2>
-  <svg id="chart" role="img" aria-label="Grafiek per uur: temperatuur, kans op regen en het beste moment voor de wasmachine"></svg>
+  <svg id="chart" role="img" aria-label="Grafiek per uur: temperatuur, gevoelstemperatuur en het beste moment voor de wasmachine"></svg>
   <div class="days" id="days"></div>
   </div>
   <aside class="radar">
@@ -329,9 +329,7 @@ function draw(){
   const rows=d.rows.filter(r=>r.h>=6);
   const n=rows.length,ml=40,mr=8,top=18,bot=44;
   const bw=(W-ml-mr)/n,X=k=>ml+bw*(k+.5);
-  const gap=22,ih=H-top-bot-gap;
-  const hT=ih*.58,hR=ih*.42;
-  const yT0=top,yR0=yT0+hT+gap;
+  const hT=H-top-bot,yT0=top;
   const fs=W<600?12:13;
   const txt=(x,y,t,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.fs||fs}" fill="${o.c||C('--mute')}" text-anchor="${o.a||'middle'}" font-weight="${o.w||400}">${esc(t)}</text>`;
   const every=bw<34?3:2;
@@ -345,16 +343,7 @@ function draw(){
   const line=(key,dash,wid)=>{const p=rows.map((r,k)=>r[key]!=null?`${X(k).toFixed(1)},${yT(r[key]).toFixed(1)}`:null).filter(Boolean);return p.length?`<polyline points="${p.join(' ')}" fill="none" stroke="${C('--temp')}" stroke-width="${wid}" stroke-linejoin="round" stroke-linecap="round" ${dash?'stroke-dasharray="5 5" opacity=".7"':''}/>`:''};
   s+=line('feel',true,2)+line('temp',false,3);
   rows.forEach((r,k)=>{if(r.temp!=null&&k%every===0)s+=txt(X(k),yT(r.temp)-8,nf(r.temp)+'°',{c:C('--ink'),w:700})});
-  s+=txt(0,yT0+4,'°C',{a:'start',w:700,c:C('--temp')});
-  // regen
-  s+=txt(0,yR0+12,'Regen',{a:'start',w:700,c:C('--rain')});
-  s+=`<line x1="${ml}" x2="${W-mr}" y1="${yR0+hR}" y2="${yR0+hR}" stroke="${C('--line')}"/>`;
-  rows.forEach((r,k)=>{
-    if(r.prob==null)return;
-    const bh=Math.max(1,r.prob/100*hR),op=r.mm==null?.5:Math.min(1,.35+r.mm/2);
-    s+=`<rect x="${(X(k)-bw*.36).toFixed(1)}" y="${(yR0+hR-bh).toFixed(1)}" width="${(bw*.72).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${C('--rain')}" opacity="${op.toFixed(2)}"/>`;
-    if(r.prob>=15&&(k%every===0||r.prob>=50))s+=txt(X(k),yR0+hR-bh-4,nf(r5(r.prob))+'%',{fs:fs-1});
-  });
+  s+=txt(0,yT0+4,'°C',{a:'start',w:700,c:C('--temp')})+txt(ml,yT0+4,'lijn: temperatuur · stippel: gevoel',{a:'start'});
   // wasmachine: beste moment als gele balk onder de grafiek
   const w=bestWash(d,d.date===today()?new Date().getHours():0);
   if(w&&w.kwh>=0.15){const k0=rows.findIndex(r=>r.h===w.h);if(k0>=0){const x0=X(k0)-bw/2,ww=bw*w.len;
